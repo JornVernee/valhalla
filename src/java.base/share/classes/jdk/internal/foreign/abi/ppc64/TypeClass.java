@@ -46,7 +46,7 @@ public enum TypeClass {
     private static TypeClass classifyValueType(ValueLayout type) {
         Class<?> carrier = type.carrier();
         if (carrier == boolean.class || carrier == byte.class || carrier == char.class ||
-            carrier == short.class || carrier == int.class || carrier == long.class) {
+            carrier == short.class || carrier == int.class || carrier == UnsignedInt.class || carrier == long.class) {
             return INTEGER;
         } else if (carrier == float.class || carrier == double.class) {
             return FLOAT;

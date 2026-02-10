@@ -386,7 +386,8 @@ public final class SharedUtils {
     }
 
     public static boolean isUnsigned(MemoryLayout layout) {
-        return layout instanceof ValueLayout vl && ValueLayouts.isUnsigned(vl);
+        return layout instanceof ValueLayout.OfClass<?> vl
+                && vl.carrier() == UnsignedInt.class;
     }
 
     static long pickChunkOffset(long chunkOffset, long byteWidth, int chunkWidth) {
