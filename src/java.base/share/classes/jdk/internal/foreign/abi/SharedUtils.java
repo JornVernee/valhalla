@@ -426,6 +426,18 @@ public final class SharedUtils {
         };
     }
 
+    public static boolean isBoxedCarrier(MemoryLayout layout) {
+        return layout instanceof ValueLayout.OfClass<?> oc
+                && oc.carrier() == UnsignedInt.class;
+    }
+
+    public static Class<?> unboxedCarrier(Class<?> carrier) {
+        if (carrier == UnsignedInt.class) {
+            return int.class;
+        }
+        throw new UnsupportedOperationException("Carrier not supported: " + carrier);
+    }
+
     static void writeOverSized(MemorySegment ptr, Class<?> type, Object o) {
         // use VH_LONG for integers to zero out the whole register in the process
         if (type == long.class) {
@@ -500,20 +512,20 @@ public final class SharedUtils {
                 Map.entry("bool", ValueLayout.JAVA_BOOLEAN),
                 Map.entry("char", ValueLayout.JAVA_BYTE),
                 Map.entry("signed char", ValueLayout.JAVA_BYTE),
-                Map.entry("unsigned char", ValueLayouts.valueLayout(byte.class, ByteOrder.nativeOrder(), true)),
+                //Map.entry("unsigned char", ValueLayouts.valueLayout(byte.class, ByteOrder.nativeOrder(), true)),
                 Map.entry("short", ValueLayout.JAVA_SHORT),
                 Map.entry("signed short", ValueLayout.JAVA_SHORT),
-                Map.entry("unsigned short", ValueLayouts.valueLayout(short.class, ByteOrder.nativeOrder(), true)),
+                //Map.entry("unsigned short", ValueLayouts.valueLayout(short.class, ByteOrder.nativeOrder(), true)),
                 Map.entry("int", ValueLayout.JAVA_INT),
                 Map.entry("signed int", ValueLayout.JAVA_INT),
-                Map.entry("unsigned int", ValueLayouts.valueLayout(int.class, ByteOrder.nativeOrder(), true)),
+                Map.entry("unsigned int", JAVA_UNSIGNED_INT),
                 Map.entry("float", ValueLayout.JAVA_FLOAT),
                 Map.entry("long", longLayout),
                 Map.entry("signed long", longLayout),
-                Map.entry("unsigned long", ValueLayouts.valueLayout(long.class, ByteOrder.nativeOrder(), true)),
+                //Map.entry("unsigned long", ValueLayouts.valueLayout(long.class, ByteOrder.nativeOrder(), true)),
                 Map.entry("long long", ValueLayout.JAVA_LONG),
                 Map.entry("signed long long", ValueLayout.JAVA_LONG),
-                Map.entry("unsigned long long", ValueLayouts.valueLayout(long.class, ByteOrder.nativeOrder(), true)),
+                //Map.entry("unsigned long long", ValueLayouts.valueLayout(long.class, ByteOrder.nativeOrder(), true)),
                 Map.entry("double", ValueLayout.JAVA_DOUBLE),
                 Map.entry("void*", ValueLayout.ADDRESS),
                 Map.entry("size_t", sizetLayout),

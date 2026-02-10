@@ -109,6 +109,7 @@ public class BindingSpecializer {
     private static final ClassDesc CD_ValueLayout_OfDouble = referenceClassDesc(ValueLayout.OfDouble.class);
     private static final ClassDesc CD_AddressLayout = referenceClassDesc(AddressLayout.class);
     private static final ClassDesc CD_ForceInline = referenceClassDesc(ForceInline.class);
+    private static final ClassDesc CD_UnsignedInt = referenceClassDesc(UnsignedInt.class);
 
     private static final MethodTypeDesc MTD_NEW_BOUNDED_ARENA = MethodTypeDesc.of(CD_Arena, CD_long);
     private static final MethodTypeDesc MTD_NEW_EMPTY_ARENA = MethodTypeDesc.of(CD_Arena);
@@ -131,6 +132,8 @@ public class BindingSpecializer {
     private static final MethodTypeDesc MTD_BYTE_TO_UNSIGNED_LONG = MethodTypeDesc.of(CD_long, CD_byte);
     private static final MethodTypeDesc MTD_BYTE_TO_UNSIGNED_INT = MethodTypeDesc.of(CD_int, CD_byte);
     private static final MethodTypeDesc MTD_BYTE_TO_BOOLEAN = MethodTypeDesc.of(CD_boolean, CD_byte);
+    private static final MethodTypeDesc MTD_UNSIGNEDINT_INT_VALUE = MethodTypeDesc.of(CD_int);
+    private static final MethodTypeDesc MTD_UNSIGNEDINT_VALUEOF_INT = MethodTypeDesc.of(CD_UnsignedInt, CD_int);
 
     private static final ConstantDesc CLASS_DATA_DESC = DynamicConstantDesc.of(BSM_CLASS_DATA);
 
@@ -799,6 +802,9 @@ public class BindingSpecializer {
             case UNSIGNED_SHORT_TO_INT -> cb.invokestatic(CD_Short, "toUnsignedInt", MTD_SHORT_TO_UNSIGNED_INT);
             case UNSIGNED_SHORT_TO_LONG -> cb.invokestatic(CD_Short, "toUnsignedLong", MTD_SHORT_TO_UNSIGNED_LONG);
             case UNSIGNED_INT_TO_LONG -> cb.invokestatic(CD_Integer, "toUnsignedLong", MTD_INTEGER_TO_UNSIGNED_LONG);
+
+            case UNBOX_UNSIGNED_INT -> cb.invokevirtual(CD_UnsignedInt, "intValue", MTD_UNSIGNEDINT_INT_VALUE);
+            case BOX_UNSIGNED_INT -> cb.invokestatic(CD_UnsignedInt, "valueOf", MTD_UNSIGNEDINT_VALUEOF_INT);
             default -> throw new IllegalStateException("Unknown cast: " + cast);
         }
         pushType(toType);

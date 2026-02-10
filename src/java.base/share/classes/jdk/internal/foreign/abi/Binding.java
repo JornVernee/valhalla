@@ -33,6 +33,7 @@ import java.lang.foreign.Arena;
 import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.SegmentAllocator;
+import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -319,6 +320,8 @@ public sealed interface Binding {
                 return Cast.INT_TO_CHAR;
             } else if (toType == long.class) {
                 return unsigned ? Cast.UNSIGNED_INT_TO_LONG : Cast.INT_TO_LONG;
+            } else if (toType == UnsignedInt.class) {
+                return Cast.BOX_UNSIGNED_INT;
             }
         } else if (toType == int.class) {
             if (fromType == boolean.class) {
@@ -331,6 +334,8 @@ public sealed interface Binding {
                 return Cast.CHAR_TO_INT;
             } else if (fromType == long.class) {
                 return Cast.LONG_TO_INT;
+            } else if (fromType == UnsignedInt.class) {
+                return Cast.UNBOX_UNSIGNED_INT;
             }
         } else if (fromType == long.class) {
             if (toType == byte.class) {
@@ -863,16 +868,21 @@ public sealed interface Binding {
         INT_TO_SHORT(int.class, short.class),
         INT_TO_LONG(int.class, long.class),
         UNSIGNED_INT_TO_LONG(int.class, long.class,
-                true, o -> Integer.toUnsignedLong((int) o)),
+                o -> Integer.toUnsignedLong((int) o)),
+
+        UNBOX_UNSIGNED_INT(UnsignedInt.class, int.class,
+                o -> ((UnsignedInt) o).intValue()),
+        BOX_UNSIGNED_INT(int.class, UnsignedInt.class,
+                o -> UnsignedInt.valueOf((int) o)),
 
         BOOLEAN_TO_INT(boolean.class, int.class),
         BYTE_TO_INT(byte.class, int.class),
         UNSIGNED_BYTE_TO_INT(byte.class, int.class,
-                true, o -> Byte.toUnsignedInt((byte) o)),
+                o -> Byte.toUnsignedInt((byte) o)),
         CHAR_TO_INT(char.class, int.class),
         SHORT_TO_INT(short.class, int.class),
         UNSIGNED_SHORT_TO_INT(short.class, int.class,
-                true, o -> Short.toUnsignedInt((short) o)),
+                o -> Short.toUnsignedInt((short) o)),
         LONG_TO_INT(long.class, int.class),
 
         LONG_TO_BYTE(long.class, byte.class),
@@ -881,26 +891,24 @@ public sealed interface Binding {
 
         BYTE_TO_LONG(byte.class, long.class),
         UNSIGNED_BYTE_TO_LONG(byte.class, long.class,
-                true, o -> Byte.toUnsignedLong((byte) o)),
+                o -> Byte.toUnsignedLong((byte) o)),
         SHORT_TO_LONG(short.class, long.class),
         UNSIGNED_SHORT_TO_LONG(short.class, long.class,
-                true, o -> Short.toUnsignedLong((short) o)),
+                o -> Short.toUnsignedLong((short) o)),
         CHAR_TO_LONG(char.class, long.class);
 
         private final Class<?> fromType;
         private final Class<?> toType;
-        private final boolean unsigned;
         private final Function<Object, Object> converter;
 
-        Cast(Class<?> fromType, Class<?> toType, boolean unsigned, Function<Object, Object> converter) {
+        Cast(Class<?> fromType, Class<?> toType, Function<Object, Object> converter) {
             this.fromType = fromType;
             this.toType = toType;
-            this.unsigned = unsigned;
             this.converter = converter;
         }
 
         Cast(Class<?> fromType, Class<?> toType) {
-            this(fromType, toType, false, null);
+            this(fromType, toType, null);
         }
 
         public Class<?> fromType() {
@@ -909,10 +917,6 @@ public sealed interface Binding {
 
         public Class<?> toType() {
             return toType;
-        }
-
-        public boolean isUnsigned() {
-            return unsigned;
         }
 
         @Override

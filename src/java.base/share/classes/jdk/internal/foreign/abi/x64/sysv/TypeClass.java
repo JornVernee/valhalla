@@ -112,7 +112,7 @@ class TypeClass {
     private static ArgumentClassImpl argumentClassFor(ValueLayout layout) {
         Class<?> carrier = layout.carrier();
         if (carrier == boolean.class || carrier == byte.class || carrier == char.class ||
-                carrier == short.class || carrier == int.class || carrier == long.class) {
+                carrier == short.class || carrier == int.class || carrier == UnsignedInt.class || carrier == long.class) {
             return ArgumentClassImpl.INTEGER;
         } else if (carrier == float.class || carrier == double.class) {
             return ArgumentClassImpl.SSE;

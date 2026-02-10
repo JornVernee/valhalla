@@ -245,8 +245,8 @@ public class CallArranger {
 
         abstract List<Binding> getBindings(Class<?> carrier, MemoryLayout layout);
     }
-
     static class UnboxBindingCalculator extends BindingCalculator {
+
         private final boolean useAddressPairs;
 
         UnboxBindingCalculator(boolean forArguments, boolean useAddressPairs) {
@@ -292,7 +292,13 @@ public class CallArranger {
                 }
                 case INTEGER -> {
                     VMStorage storage = storageCalculator.nextStorage(StorageType.INTEGER);
-                    bindings.vmStore(storage, carrier);
+                    if (SharedUtils.isBoxedCarrier(layout)) {
+                        Class<?> unboxed = SharedUtils.unboxedCarrier(carrier);
+                        bindings.cast(carrier, unboxed, SharedUtils.isUnsigned(layout));
+                        bindings.vmStore(storage, unboxed);
+                    } else {
+                        bindings.vmStore(storage, carrier);
+                    }
                 }
                 case FLOAT -> {
                     VMStorage storage = storageCalculator.nextStorage(StorageType.VECTOR);
@@ -340,7 +346,13 @@ public class CallArranger {
                 }
                 case INTEGER -> {
                     VMStorage storage = storageCalculator.nextStorage(StorageType.INTEGER);
-                    bindings.vmLoad(storage, carrier);
+                    if (SharedUtils.isBoxedCarrier(layout)) {
+                        Class<?> unboxed = SharedUtils.unboxedCarrier(carrier);
+                        bindings.vmLoad(storage, unboxed);
+                        bindings.cast(unboxed, carrier, SharedUtils.isUnsigned(layout));
+                    } else {
+                        bindings.vmLoad(storage, carrier);
+                    }
                 }
                 case FLOAT -> {
                     VMStorage storage = storageCalculator.nextStorage(StorageType.VECTOR);

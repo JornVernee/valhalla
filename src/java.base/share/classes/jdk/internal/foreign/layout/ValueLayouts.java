@@ -252,10 +252,6 @@ public final class ValueLayouts {
         public static OfInt of(ByteOrder order) {
             return new OfIntImpl(order, Integer.BYTES, Optional.empty());
         }
-
-        public static OfInt ofUnsiged(ByteOrder order) {
-            return new OfIntImpl(order, Integer.BYTES, Optional.empty());
-        }
     }
 
     public static final class OfFloatImpl extends AbstractValueLayout<OfFloatImpl> implements ValueLayout.OfFloat {
@@ -433,7 +429,7 @@ public final class ValueLayouts {
         } else if (carrier == short.class) {
             return ValueLayouts.OfShortImpl.of(order);
         } else if (carrier == int.class) {
-            return unsigned ? ValueLayouts.OfIntImpl.ofUnsiged(order) : ValueLayouts.OfIntImpl.of(order);
+            return unsigned ? ValueLayouts.OfClassImpl.of(UnsignedInt.class) : ValueLayouts.OfIntImpl.of(order);
         } else if (carrier == float.class) {
             return ValueLayouts.OfFloatImpl.of(order);
         } else if (carrier == long.class) {
